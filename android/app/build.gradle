@@ -1,0 +1,37 @@
+plugins {
+    id "com.android.application"
+}
+
+android {
+    namespace "com.northline.revenue"
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.northline.revenue"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+tasks.register("copyDashboard", Copy) {
+    from file("../../index.html")
+    into layout.projectDirectory.dir("src/main/assets")
+}
+
+tasks.named("preBuild").configure {
+    dependsOn "copyDashboard"
+}

@@ -2759,7 +2759,21 @@
         var start = iso(view.currentRows[0].date);
         var end = iso(view.currentRows[view.currentRows.length - 1].date);
         var filename = "northline-revenue-" + start + "-to-" + end + ".csv";
-        var blob = new Blob([buildCsv()], { type: "text/csv;charset=utf-8" });
+        var csvText = buildCsv();
+        if (window.RevenueAndroid && window.RevenueAndroid.saveCsv) {
+          window.RevenueAndroid.saveCsv(filename, csvText);
+          exportBtn.dataset.lastFile = filename;
+          exportBtn.dataset.rows = String(view.currentRows.length);
+          exportLabel.textContent = "Exported";
+          exportBtn.classList.add("did-export");
+          window.clearTimeout(exportTimer);
+          exportTimer = window.setTimeout(function () {
+            exportLabel.textContent = "Export CSV";
+            exportBtn.classList.remove("did-export");
+          }, 1400);
+          return;
+        }
+        var blob = new Blob([csvText], { type: "text/csv;charset=utf-8" });
         var url = URL.createObjectURL(blob);
         var link = document.createElement("a");
         link.href = url;
